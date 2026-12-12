@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小工具集 · 四个自己写的 App</title>
+<meta name="theme-color" content="#07080B">
+<style>
+:root{--bg:#07080B;--card:#14161C;--card2:#1A1D25;--line:rgba(255,255,255,.09);
+  --tx:#EDF1F8;--tx2:#98A2B4;--tx3:#5E6878;--p1:#3B7BFF;--p2:#8A5BFF;--ok:#3DDC97}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  line-height:1.72;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(560px 380px at 8% 0%, rgba(59,123,255,.26), transparent 66%),
+    radial-gradient(520px 360px at 94% 12%, rgba(138,91,255,.22), transparent 64%),
+    radial-gradient(600px 420px at 50% 102%, rgba(40,200,175,.13), transparent 68%);
+  background-attachment:fixed}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px 60px}
+
+/* 顶部 */
+.top{display:flex;align-items:center;justify-content:space-between;padding:26px 0 10px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand svg{width:34px;height:34px}
+.brand b{font-size:16px;font-weight:800;letter-spacing:1.6px;
+  background:linear-gradient(100deg,#fff,#A8C4FF);-webkit-background-clip:text;
+  background-clip:text;-webkit-text-fill-color:transparent}
+.brand i{display:block;font-size:8px;letter-spacing:3px;color:var(--tx3);
+  font-weight:700;font-style:normal;margin-top:2px}
+.top .n{font-size:11.5px;color:var(--tx3);letter-spacing:.6px}
+
+/* Hero */
+.hero{text-align:center;padding:34px 0 10px}
+.hero h1{font-size:clamp(28px,7.6vw,42px);font-weight:800;letter-spacing:3px;
+  background:linear-gradient(100deg,#fff 18%,#A8C4FF);-webkit-background-clip:text;
+  background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:14px;color:var(--tx2);margin-top:12px;line-height:1.9}
+
+/* 主页卡片 */
+.apps{display:flex;flex-direction:column;gap:11px;margin-top:28px}
+.app{display:flex;align-items:center;gap:14px;padding:16px 16px 16px 15px;
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  text-decoration:none;color:inherit;
+  transition:transform .17s,border-color .2s,background .2s}
+.app:hover,.app:active{transform:translateY(-2px);border-color:rgba(90,130,255,.34);
+  background:var(--card2)}
+.app .ic{width:52px;height:52px;flex:0 0 auto;border-radius:15px;overflow:hidden}
+.app .ic svg{width:52px;height:52px;display:block}
+.app .info{flex:1;min-width:0}
+.app .info b{display:block;font-size:16px;font-weight:750;letter-spacing:.4px}
+.app .info span{display:block;font-size:9.5px;letter-spacing:2px;color:var(--tx3);
+  font-weight:700;margin-top:2px}
+.app .info p{font-size:12px;color:var(--tx2);margin-top:7px;line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.app .arrow{flex:0 0 auto;width:30px;height:30px;border-radius:10px;
+  background:rgba(90,130,255,.15);border:1px solid rgba(110,148,255,.26);
+  color:#9DB8FF;display:flex;align-items:center;justify-content:center;font-size:13px}
+
+/* 详情页 */
+.back{display:inline-flex;align-items:center;gap:7px;margin-top:22px;
+  padding:9px 16px;border-radius:12px;text-decoration:none;
+  background:rgba(255,255,255,.055);border:1px solid var(--line);
+  color:var(--tx2);font-size:12.5px;font-weight:700}
+.back:active{transform:scale(.96)}
+.dhero{text-align:center;padding:26px 0 6px}
+.dhero .ic{width:84px;height:84px;margin:0 auto 16px;border-radius:24px;overflow:hidden;
+  box-shadow:0 16px 40px rgba(78,110,255,.3)}
+.dhero .ic svg{width:84px;height:84px;display:block}
+.dhero h1{font-size:26px;font-weight:800;letter-spacing:2px}
+.dhero .sub{font-size:10px;letter-spacing:4px;color:var(--tx3);font-weight:700;margin-top:7px}
+.dhero .d{max-width:520px;margin:16px auto 0;font-size:13.5px;color:var(--tx2);line-height:1.9}
+
+.shot{display:block;width:min(300px,72vw);margin:26px auto 0;border-radius:20px;
+  border:1px solid var(--line);box-shadow:0 22px 50px rgba(0,0,0,.55)}
+
+.btns{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:15px 30px;border-radius:999px;
+  font-size:14.5px;font-weight:800;letter-spacing:.6px;text-decoration:none;
+  background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;
+  box-shadow:0 14px 34px rgba(59,123,255,.36);transition:transform .17s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--line);
+  box-shadow:none;color:var(--tx)}
+
+h2.sec{font-size:15px;font-weight:750;letter-spacing:.6px;margin:38px 0 14px;
+  display:flex;align-items:center;gap:9px}
+h2.sec em{font-style:normal;font-size:10px;letter-spacing:2.4px;color:var(--tx3);font-weight:700}
+
+.ul{display:grid;gap:9px}
+.li{display:flex;gap:11px;align-items:flex-start;padding:14px 16px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  font-size:13px;color:#C4CEDE;line-height:1.65}
+.li .k{flex:0 0 auto;width:20px;height:20px;border-radius:7px;margin-top:2px;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;color:#fff}
+.li b{color:#E6ECF6;font-weight:650}
+
+.perm{margin-top:16px;padding:20px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(61,220,151,.07),rgba(59,123,255,.04));
+  border:1px solid rgba(61,220,151,.2)}
+.perm b{display:block;font-size:13px;color:#8FE9C4;margin-bottom:8px;letter-spacing:.4px}
+.perm p{font-size:12.5px;color:#AEB9CB;line-height:1.8}
+
+.warn{margin-top:12px;font-size:11.5px;color:#8B7A5E;line-height:1.8;
+  padding:0 4px}
+
+
+.me{display:flex;align-items:center;gap:14px;margin:44px 0 0;padding:20px;
+  background:linear-gradient(135deg,rgba(59,123,255,.09),rgba(138,91,255,.06));
+  border:1px solid rgba(110,148,255,.2);border-radius:20px}
+.me .av{width:52px;height:52px;flex:0 0 auto;border-radius:16px;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:21px;font-weight:800;color:#fff;letter-spacing:1px;
+  box-shadow:0 10px 26px rgba(59,123,255,.32)}
+.me .info{flex:1;min-width:0}
+.me .info b{display:block;font-size:15px;font-weight:800;letter-spacing:.6px;color:#E8EEF8}
+.me .info span{display:block;font-size:11.5px;color:var(--tx2);margin-top:4px;line-height:1.6}
+.me .info i{display:block;font-style:normal;font-size:10px;letter-spacing:2.2px;
+  color:var(--tx3);font-weight:700;margin-top:6px}
+.byline{font-size:11.5px;color:var(--tx3);letter-spacing:.3px}
+.byline b{color:#8FAEFF;font-weight:700}
+footer{margin-top:30px;padding-top:24px;border-top:1px solid var(--line);
+  text-align:center;font-size:11.5px;color:var(--tx3);line-height:2}
+footer a{color:var(--tx2);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+<div class="wrap">  <div class="top">
+    <div class="brand"><svg viewBox="0 0 128 128"><defs>
+<linearGradient id="lg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#4A86FF"/><stop offset="1" stop-color="#7B57FF"/></linearGradient>
+<clipPath id="lgt"><polygon points="0,0 128,0 128,58 0,70"/></clipPath>
+<clipPath id="lgb"><polygon points="0,70 128,58 128,128 0,128"/></clipPath></defs>
+<rect width="128" height="128" rx="10" fill="url(#lg)"/>
+<g clip-path="url(#lgt)"><polygon points="50,34 50,94 98,64" fill="#fff" transform="translate(-2.5,-3.5)"/></g>
+<g clip-path="url(#lgb)"><polygon points="50,34 50,94 98,64" fill="#fff" transform="translate(2.5,4.5)"/></g></svg><div><b>小工具集</b><i>TOOLKIT</i></div></div>
+    <div class="n">4 个 App · 全部本地运行</div>
+  </div>
+  <div class="hero">
+    <h1>小工具集</h1>
+    <p>四个自己写的安卓 App，全部在本地运行。<br>
+       没有服务器、没有账号、不上传任何数据。</p>
+  </div>
+  <div class="apps">
+    <a class="app" href="lightcut.html">
+      <div class="ic"><svg viewBox="0 0 128 128"><defs>
+<linearGradient id="i_lightcut" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#4A86FF"/><stop offset="1" stop-color="#7B57FF"/></linearGradient>
+<clipPath id="i_lightcutt"><polygon points="0,0 128,0 128,58 0,70"/></clipPath>
+<clipPath id="i_lightcutb"><polygon points="0,70 128,58 128,128 0,128"/></clipPath></defs>
+<rect width="128" height="128" rx="31" fill="url(#i_lightcut)"/>
+<g clip-path="url(#i_lightcutt)"><polygon points="50,34 50,94 98,64" fill="#fff" transform="translate(-2.5,-3.5)"/></g>
+<g clip-path="url(#i_lightcutb)"><polygon points="50,34 50,94 98,64" fill="#fff" transform="translate(2.5,4.5)"/></g></svg></div>
+      <div class="info">
+        <b>轻剪</b><span>LIGHTCUT · v1.9</span>
+        <p>剪切、多轨、录音、字幕、MC 方块人动画，全部在手机本地完成。</p>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="app" href="launch.html">
+      <div class="ic"><svg viewBox="0 0 128 128"><defs>
+<linearGradient id="i_launch" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#4A86FF"/><stop offset="1" stop-color="#8A5BFF"/></linearGradient></defs>
+<rect width="128" height="128" rx="34" fill="url(#i_launch)"/>
+<g fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M64 28 L96 46 L96 82 L64 100 L32 82 L32 46 Z"/><path d="M32 46 L64 64 L96 46"/>
+<path d="M64 64 L64 100"/></g></svg></div>
+      <div class="info">
+        <b>轻启</b><span>LIGHTLAUNCH · v1.1</span>
+        <p>读 FCL 的游戏目录，把装过的版本排成一张表。</p>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="app" href="browse.html">
+      <div class="ic"><svg viewBox="0 0 128 128"><defs>
+<linearGradient id="i_browse" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#4A86FF"/><stop offset="1" stop-color="#8A5BFF"/></linearGradient></defs>
+<rect width="128" height="128" rx="34" fill="url(#i_browse)"/>
+<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
+<circle cx="64" cy="64" r="30"/>
+<path d="M64 20 L64 30 M64 98 L64 108 M20 64 L30 64 M98 64 L108 64"/>
+</g><polygon points="55,52 77,64 55,76" fill="#fff"/></svg></div>
+      <div class="info">
+        <b>轻浏览</b><span>LIGHTBROWSE · v1.1</span>
+        <p>顶部常驻标签条，像电脑浏览器那样排页签。</p>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="app" href="files.html">
+      <div class="ic"><svg viewBox="0 0 128 128"><defs>
+<linearGradient id="i_files" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#3B7BFF"/><stop offset="1" stop-color="#28C8A8"/></linearGradient></defs>
+<rect width="128" height="128" rx="34" fill="url(#i_files)"/>
+<g fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M28 44 L52 44 L60 54 L100 54 L100 96 L28 96 Z"/>
+<path d="M44 72 L84 72" opacity=".9"/><path d="M44 84 L70 84" opacity=".7"/></g></svg></div>
+      <div class="info">
+        <b>轻管理</b><span>LIGHTFILES · v1.0</span>
+        <p>浏览、复制、移动、重命名、删除，一个都不少。</p>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+  </div>
+  <div class="me">
+    <div class="av">山</div>
+    <div class="info">
+      <b>山水创客</b>
+      <span>四个 App 都是自己写的<br>没装 Android Studio，用 aapt2 + javac + D8 手打的包</span>
+      <i>MADE WITH A PHONE · 2026</i>
+    </div>
+  </div>
+  <footer>
+    © 2026 山水创客 · 全部 MIT 开源 · 用 aapt2 + javac + D8 手打出来的 APK<br>
+    <span style="color:#3E4655">自签名应用，安装时会提示「未知来源」，这跟病毒无关</span>
+  </footer>
+</div>
+</body>
+</html>
