@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>轻启 LightLaunch · v1.1 预览</title>
+<style>
+:root{
+  --tx:#EFF2F8; --tx2:#9AA4B6; --tx3:#626C7E;
+  --glass:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.14);
+  --p1:#3B7BFF; --p2:#8A5BFF;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+html,body{height:100%}
+body{
+  background:#07080B;
+  background-image:
+    radial-gradient(420px 420px at 8% 4%, rgba(59,123,255,.46), transparent 64%),
+    radial-gradient(380px 380px at 96% 15%, rgba(138,91,255,.40), transparent 62%),
+    radial-gradient(460px 460px at 18% 44%, rgba(40,200,175,.26), transparent 66%),
+    radial-gradient(430px 430px at 92% 60%, rgba(255,110,180,.24), transparent 64%),
+    radial-gradient(520px 520px at 48% 90%, rgba(80,140,255,.30), transparent 68%),
+    radial-gradient(300px 300px at 68% 29%, rgba(255,190,90,.16), transparent 62%);
+  background-attachment:fixed;
+  color:var(--tx);overflow:hidden;
+  font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+.glass{
+  background:rgba(24,27,36,.55);
+  border:1px solid var(--line);
+  border-radius:20px;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass{
+    background:rgba(255,255,255,.075);
+    -webkit-backdrop-filter:blur(28px) saturate(175%);
+    backdrop-filter:blur(26px) saturate(160%);
+  }
+}
+
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+
+/* ---------- 顶栏 ---------- */
+header{
+  margin:14px 14px 0;padding:14px 16px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.brand svg{width:34px;height:34px;flex:0 0 auto;
+  filter:drop-shadow(0 4px 14px rgba(78,110,255,.5))}
+.brand b{display:block;font-size:17px;font-weight:800;letter-spacing:2px;
+  background:linear-gradient(100deg,#fff,#A8C4FF);-webkit-background-clip:text;
+  background-clip:text;-webkit-text-fill-color:transparent}
+.brand i{display:block;font-size:8px;letter-spacing:3.2px;color:var(--tx3);
+  font-weight:700;font-style:normal;margin-top:2px}
+.ico{
+  width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--tx2);font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .15s,background .2s;
+}
+.ico:active{transform:scale(.92);background:rgba(255,255,255,.11)}
+
+/* ---------- 路径条 ---------- */
+.path{
+  margin:10px 14px 0;padding:11px 13px;flex:0 0 auto;
+  display:flex;align-items:center;gap:10px;border-radius:15px;
+}
+.path .lbl{font-size:9.5px;letter-spacing:1.8px;color:var(--tx3);font-weight:700;flex:0 0 auto}
+.path .val{flex:1;font-size:12px;color:#C3CBDA;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.path button{
+  flex:0 0 auto;padding:7px 13px;border:1px solid rgba(110,148,255,.34);
+  border-radius:10px;background:rgba(80,124,255,.16);color:#A9C0FF;
+  font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:.4px;
+}
+.path button:active{transform:scale(.95)}
+
+/* ---------- 列表 ---------- */
+.body{flex:1;overflow-y:auto;padding:0 14px 14px;-webkit-overflow-scrolling:touch}
+.sec{display:flex;align-items:baseline;gap:9px;margin:18px 2px 11px}
+.sec h2{font-size:13.5px;font-weight:750;letter-spacing:.6px}
+.sec em{font-size:10.5px;color:var(--tx3);font-style:normal;letter-spacing:.5px}
+
+.card{
+  display:flex;align-items:center;gap:13px;padding:15px 15px 15px 0;
+  margin-bottom:10px;position:relative;overflow:hidden;
+  border-radius:18px;border:1px solid var(--line);
+  background:rgba(24,27,36,.5);
+  transition:transform .16s,border-color .2s,background .2s;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card{
+    background:rgba(255,255,255,.068);
+    -webkit-backdrop-filter:blur(20px) saturate(160%);
+    backdrop-filter:blur(18px) saturate(150%);
+  }
+}
+.card:active{transform:scale(.982);border-color:rgba(120,155,255,.42);background:rgba(255,255,255,.085)}
+.card .bar{width:4px;height:44px;border-radius:0 4px 4px 0;flex:0 0 auto;margin-right:0}
+.card .main{flex:1;min-width:0}
+.card .t1{display:flex;align-items:center;gap:8px}
+.card .t1 b{font-size:15px;font-weight:750;letter-spacing:.3px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .tag{
+  flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.7px;
+  padding:2.5px 7px;border-radius:6px;
+}
+.card .t2{font-size:11px;color:var(--tx3);margin-top:5px;letter-spacing:.3px;
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.card .t2 .d{width:3px;height:3px;border-radius:50%;background:#3A4252}
+.card .go{
+  flex:0 0 auto;width:34px;height:34px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(90,130,255,.16);border:1px solid rgba(110,148,255,.28);
+  color:#9DB8FF;font-size:12px;
+}
+
+/* 加载器配色 */
+.L-Fabric    .bar{background:linear-gradient(180deg,#E3BE72,#C79A45)}
+.L-Fabric    .tag{background:rgba(227,190,114,.15);color:#E3BE72}
+.L-Forge     .bar{background:linear-gradient(180deg,#E89350,#C56E2F)}
+.L-Forge     .tag{background:rgba(232,147,80,.15);color:#E89350}
+.L-NeoForge  .bar{background:linear-gradient(180deg,#3DDC97,#22A877)}
+.L-NeoForge  .tag{background:rgba(61,220,151,.15);color:#3DDC97}
+.L-OptiFine  .bar{background:linear-gradient(180deg,#5B8CFF,#3B6AD8)}
+.L-OptiFine  .tag{background:rgba(91,140,255,.16);color:#8FAEFF}
+.L-Quilt     .bar{background:linear-gradient(180deg,#C77DFF,#9B4DE0)}
+.L-Quilt     .tag{background:rgba(199,125,255,.15);color:#C77DFF}
+.L-Vanilla   .bar{background:linear-gradient(180deg,#8C97A8,#5D6675)}
+.L-Vanilla   .tag{background:rgba(140,151,168,.15);color:#9BA6B8}
+
+/* ---------- 空态 ---------- */
+.empty{text-align:center;padding:56px 26px;display:none}
+.empty .ei{font-size:34px;opacity:.35;margin-bottom:16px}
+.empty p{font-size:14.5px;color:#A8B2C4;margin-bottom:9px;font-weight:600}
+.empty span{font-size:12px;color:var(--tx3);line-height:1.7;display:block;margin-bottom:22px}
+.empty button{
+  padding:13px 28px;border:0;border-radius:13px;font-family:inherit;
+  font-size:13.5px;font-weight:750;color:#fff;letter-spacing:.6px;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  box-shadow:0 10px 28px rgba(59,123,255,.36);
+}
+.empty button:active{transform:scale(.96)}
+
+/* ---------- 底栏 ---------- */
+footer{
+  flex:0 0 auto;margin:0 14px 14px;padding:10px;
+  display:flex;gap:9px;
+}
+footer button{
+  flex:1;padding:14px 0;border:1px solid var(--line);border-radius:15px;
+  background:rgba(255,255,255,.06);color:var(--tx);
+  font-family:inherit;font-size:13px;font-weight:750;letter-spacing:.8px;
+  transition:transform .15s,background .2s;
+}
+footer button:active{transform:scale(.975);background:rgba(255,255,255,.11)}
+footer button.pri{
+  border:0;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;
+  box-shadow:0 10px 26px rgba(59,123,255,.34);
+}
+
+/* ---------- toast ---------- */
+#tst{
+  position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);
+  max-width:82vw;padding:12px 20px;border-radius:14px;
+  background:rgba(26,30,40,.94);border:1px solid var(--line);
+  color:var(--tx);font-size:13px;text-align:center;line-height:1.55;
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+  z-index:999;box-shadow:0 12px 32px rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+#tst.on{opacity:1;transform:translate(-50%,0)}
+
+.fade{animation:fade .32s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- 紧凑 / 无动画 ---------- */
+body.compact .card{padding:9px 12px 9px 0;margin-bottom:6px;border-radius:14px}
+body.compact .card .bar{height:32px;width:3px}
+body.compact .card .t1 b{font-size:13px}
+body.compact .card .t2{font-size:10px;margin-top:2px}
+body.compact .card .go{width:27px;height:27px;border-radius:9px;font-size:10px}
+body.compact .card .tag{font-size:8.5px;padding:1.5px 5px}
+body.compact .sec{margin:12px 2px 8px}
+body.noanim *{animation:none!important;transition:none!important}
+
+/* ---------- 设置面板 ---------- */
+.sheet{position:fixed;inset:0;z-index:900;pointer-events:none}
+.sheet.on{pointer-events:auto}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.52);
+  opacity:0;transition:opacity .3s}
+.sheet.on .sheet-bg{opacity:1}
+.sheet-body{
+  position:absolute;left:0;right:0;bottom:0;max-height:88vh;
+  transform:translateY(100%);transition:transform .36s cubic-bezier(.2,.9,.25,1);
+  border-radius:28px 28px 0 0;overflow:hidden;display:flex;flex-direction:column;
+  background:rgba(22,25,33,.86);
+  border-top:1px solid rgba(255,255,255,.13);
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .sheet-body{
+    background:rgba(30,34,44,.72);
+    -webkit-backdrop-filter:blur(var(--blur,34px)) saturate(170%);
+    backdrop-filter:blur(var(--blur,34px)) saturate(170%);
+  }
+}
+.sheet.on .sheet-body{transform:translateY(0)}
+.sh-hd{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:20px 22px 14px;border-bottom:1px solid rgba(255,255,255,.09)}
+.sh-hd h2{font-size:19px;font-weight:800;letter-spacing:1px}
+.sh-hd button{border:0;background:rgba(255,255,255,.09);color:#A9C0FF;
+  font-family:inherit;font-size:13px;font-weight:750;letter-spacing:.5px;
+  padding:9px 18px;border-radius:12px}
+.sh-hd button:active{transform:scale(.95)}
+.sh-list{flex:1;overflow-y:auto;padding:6px 0 26px;-webkit-overflow-scrolling:touch}
+.grp{font-size:10.5px;letter-spacing:2.4px;color:var(--tx3);font-weight:800;
+  padding:20px 22px 9px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 22px;min-height:54px}
+.row:active{background:rgba(255,255,255,.045)}
+.row .rl{flex:1;min-width:0}
+.row .rl b{display:block;font-size:14px;font-weight:650;color:#DDE4EF;letter-spacing:.2px}
+.row .rl span{display:block;font-size:11px;color:var(--tx3);margin-top:3px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .mini{flex:0 0 auto;padding:8px 15px;border:1px solid rgba(110,148,255,.32);
+  border-radius:11px;background:rgba(80,124,255,.15);color:#A9C0FF;
+  font-family:inherit;font-size:12px;font-weight:700}
+.row .mini:active{transform:scale(.94)}
+
+/* 开关 */
+.sw{flex:0 0 auto;width:48px;height:28px;border-radius:14px;position:relative;
+  background:rgba(255,255,255,.13);transition:background .24s}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+  background:#C4CBD8;transition:transform .24s,background .24s}
+.sw.on{background:linear-gradient(135deg,var(--p1),var(--p2))}
+.sw.on i{transform:translateX(20px);background:#fff}
+
+/* 分段 */
+.seg{flex:0 0 auto;display:flex;gap:3px;padding:3px;border-radius:12px;
+  background:rgba(255,255,255,.07)}
+.seg button{border:0;background:transparent;color:var(--tx2);
+  font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:.3px;
+  padding:7px 11px;border-radius:9px;transition:background .2s,color .2s}
+.seg button.on{background:rgba(255,255,255,.16);color:#fff}
+
+/* 强调色圆点 */
+.dots{flex:0 0 auto;display:flex;gap:9px}
+.dots i{width:26px;height:26px;border-radius:50%;display:block;
+  border:2px solid transparent;transition:border-color .2s,transform .18s}
+.dots i.on{border-color:#fff;transform:scale(1.08)}
+
+.about{padding:6px 22px 0;font-size:11.5px;color:var(--tx3);line-height:1.9}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <header class="glass">
+    <div class="brand">
+      <svg viewBox="0 0 128 128">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#4A86FF"/><stop offset="1" stop-color="#8A5BFF"/>
+          </linearGradient>
+        </defs>
+        <rect width="128" height="128" rx="34" fill="url(#bg)"/>
+        <g fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M64 28 L96 46 L96 82 L64 100 L32 82 L32 46 Z"/>
+          <path d="M32 46 L64 64 L96 46"/>
+          <path d="M64 64 L64 100"/>
+        </g>
+      </svg>
+      <div><b>轻启</b><i>LIGHTLAUNCH</i></div>
+    </div>
+    <button class="ico" id="btnSet">⚙</button>
+  </header>
+
+  <div class="path glass">
+    <span class="lbl">DIR</span>
+    <span class="val" id="dirVal">未选择目录</span>
+    <button id="btnPick">选择</button>
+  </div>
+
+  <div class="body">
+    <div class="sec"><h2>已安装版本</h2><em id="cnt">—</em></div>
+    <div id="list"></div>
+
+    <div class="empty" id="empty">
+      <div class="ei">▢</div>
+      <p id="ep">还没有找到版本</p>
+      <span id="es">先选定 FCL 的游戏目录，一般是「内部存储 / FCL」</span>
+      <button id="btnPick2">选择 FCL 目录</button>
+    </div>
+  </div>
+
+  <footer>
+    <button id="btnFCL">打开 FCL</button>
+    <button class="pri" id="btnScan">重新扫描</button>
+  </footer>
+
+</div>
+
+
+<div class="sheet" id="sheet">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet-body">
+    <div class="sh-hd">
+      <h2>设置</h2>
+      <button id="shDone">完成</button>
+    </div>
+    <div class="sh-list">
+
+      <div class="grp">目录</div>
+      <div class="row">
+        <div class="rl"><b>FCL 游戏目录</b><span id="setDirPath">未授权</span></div>
+        <button class="mini" id="setPick">更换</button>
+      </div>
+      <div class="row">
+        <div class="rl"><b>清除目录授权</b><span>下次打开需要重新选择</span></div>
+        <button class="mini" id="setClear">清除</button>
+      </div>
+
+      <div class="grp">列表</div>
+      <div class="row">
+        <div class="rl"><b>排序方式</b></div>
+        <div class="seg" id="segSort">
+          <button data-v="name">名称</button>
+          <button data-v="recent">最近</button>
+          <button data-v="ver">版本</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="rl"><b>卡片密度</b></div>
+        <div class="seg" id="segDense">
+          <button data-v="normal">舒适</button>
+          <button data-v="compact">紧凑</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="rl"><b>显示 mod 数量</b></div>
+        <div class="sw" id="swMods"><i></i></div>
+      </div>
+      <div class="row">
+        <div class="rl"><b>显示版本隔离状态</b></div>
+        <div class="sw" id="swIso"><i></i></div>
+      </div>
+      <div class="row">
+        <div class="rl"><b>提示缺失文件</b><span>版本缺少 json 时标红</span></div>
+        <div class="sw" id="swWarn"><i></i></div>
+      </div>
+
+      <div class="grp">外观</div>
+      <div class="row">
+        <div class="rl"><b>背景光斑</b></div>
+        <div class="seg" id="segSpot">
+          <button data-v="1">强</button>
+          <button data-v="0.6">中</button>
+          <button data-v="0.3">弱</button>
+          <button data-v="0">关</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="rl"><b>毛玻璃模糊</b></div>
+        <div class="seg" id="segBlur">
+          <button data-v="34">强</button>
+          <button data-v="20">中</button>
+          <button data-v="8">弱</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="rl"><b>强调色</b></div>
+        <div class="dots" id="dotsAccent">
+          <i data-a="blue" style="background:linear-gradient(135deg,#3B7BFF,#8A5BFF)"></i>
+          <i data-a="teal" style="background:linear-gradient(135deg,#28C8A8,#1E9B84)"></i>
+          <i data-a="orange" style="background:linear-gradient(135deg,#F0954A,#D06A2A)"></i>
+          <i data-a="pink" style="background:linear-gradient(135deg,#F2609E,#B93A75)"></i>
+        </div>
+      </div>
+
+      <div class="grp">行为</div>
+      <div class="row">
+        <div class="rl"><b>点卡片直接打开 FCL</b><span>关掉则先弹确认</span></div>
+        <div class="sw" id="swDirect"><i></i></div>
+      </div>
+      <div class="row">
+        <div class="rl"><b>只看带 mod 的版本</b><span>隐藏纯原版</span></div>
+        <div class="sw" id="swFilter"><i></i></div>
+      </div>
+      <div class="row">
+        <div class="rl"><b>界面动画</b><span>关掉更省电、更跟手</span></div>
+        <div class="sw" id="swAnim"><i></i></div>
+      </div>
+
+      <div class="grp">关于</div>
+      <div class="about">
+        轻启 LightLaunch v1.1<br>
+        零权限 · 不联网 · 不收集任何数据<br>
+        目录通过系统选择器授权，只读不写
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="tst"></div>
+
+<script>
+/* ===== 预览专用：模拟 Android 原生桥（Native）===== */
+(function(){
+  var MOCK = [
+    {id:'1.21.6', loader:'Fabric', mods:12, json:true, jar:true, isolated:true},
+    {id:'1.20.1-forge-47.2.0', loader:'Forge', mods:38, json:true, jar:true, isolated:true},
+    {id:'neoforge-21.1.72', loader:'NeoForge', mods:5, json:true, jar:true, isolated:false},
+    {id:'1.19.4', loader:'原版', mods:0, json:true, jar:true, isolated:false},
+    {id:'1.18.2-fabric-0.14.21', loader:'Fabric', mods:8, json:true, jar:true, isolated:true},
+    {id:'1.16.5-forge-36.2.39', loader:'Forge', mods:0, json:false, jar:true, isolated:false}
+  ];
+  window.Native = {
+    hasDir: function(){ return true; },
+    dirPath: function(){ return 'FCL'; },
+    scan: function(){ return JSON.stringify(MOCK); },
+    hasFCL: function(){ return true; },
+    launchFCL: function(){
+      var t=document.getElementById('tst');
+      if(t){ t.textContent='预览模式 · 真机上会拉起 FCL'; t.classList.add('on');
+        clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on');},2200); }
+      return false;
+    },
+    pickDir: function(){
+      var t=document.getElementById('tst');
+      if(t){ t.textContent='预览模式 · 真机会弹出目录选择器'; t.classList.add('on');
+        clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on');},2200); }
+    },
+    clearDir: function(){},
+    toast: function(m){}
+  };
+})();
+</script>
+<script>
+(function(){
+'use strict';
+
+var $=function(s){return document.querySelector(s);};
+var Na=window.Native||null;
+var versions=[];
+
+/* ================= 设置 ================= */
+var SKEY='ll_settings_v1';
+var DEF={sort:'name',dense:'normal',mods:1,iso:1,warn:1,spot:1,blur:28,accent:'blue',direct:1,filter:0,anim:1};
+var CFG=(function(){
+  var o={};
+  for(var k in DEF) o[k]=DEF[k];
+  try{
+    var raw=localStorage.getItem(SKEY);
+    if(raw){ var j=JSON.parse(raw); for(var k2 in j){ if(k2 in o) o[k2]=j[k2]; } }
+  }catch(e){}
+  return o;
+})();
+function saveCfg(){ try{ localStorage.setItem(SKEY, JSON.stringify(CFG)); }catch(e){} }
+
+var ACCENTS={
+  blue:['#3B7BFF','#8A5BFF'],
+  teal:['#28C8A8','#1E9B84'],
+  orange:['#F0954A','#D06A2A'],
+  pink:['#F2609E','#B93A75']
+};
+var SPOTS=[
+  [8,4,420,[59,123,255],.46],
+  [96,15,380,[138,91,255],.40],
+  [18,44,460,[40,200,175],.26],
+  [92,60,430,[255,110,180],.24],
+  [48,90,520,[80,140,255],.30],
+  [68,29,300,[255,190,90],.16]
+];
+
+function applyCfg(){
+  var root=document.documentElement, b=document.body;
+  var a=ACCENTS[CFG.accent]||ACCENTS.blue;
+  root.style.setProperty('--p1',a[0]);
+  root.style.setProperty('--p2',a[1]);
+
+  var sp=parseFloat(CFG.spot); if(!isFinite(sp)) sp=1;
+  if(sp<=0){ b.style.backgroundImage='none'; }
+  else{
+    var arr=[];
+    for(var i=0;i<SPOTS.length;i++){
+      var x=SPOTS[i], c=x[3], al=(x[4]*sp).toFixed(3);
+      arr.push('radial-gradient('+x[2]+'px '+x[2]+'px at '+x[0]+'% '+x[1]+'%,'
+        +'rgba('+c[0]+','+c[1]+','+c[2]+','+al+'),transparent 64%)');
+    }
+    b.style.backgroundImage=arr.join(',');
+  }
+
+  root.style.setProperty('--blur', (CFG.blur||28)+'px');
+  b.classList.toggle('compact', CFG.dense==='compact');
+  b.classList.toggle('noanim', !CFG.anim);
+}
+
+
+function tst(m){
+  var t=$('#tst'); if(!t) return;
+  t.textContent=m; t.classList.add('on');
+  clearTimeout(t._h);
+  t._h=setTimeout(function(){ t.classList.remove('on'); },2200);
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  });
+}
+
+var LOADER_CLS={
+  'Fabric':'L-Fabric','Forge':'L-Forge','NeoForge':'L-NeoForge',
+  'OptiFine':'L-OptiFine','Quilt':'L-Quilt','LiteLoader':'L-Quilt','原版':'L-Vanilla'
+};
+
+function render(){
+  var list=$('#list'), empty=$('#empty'), cnt=$('#cnt');
+  list.innerHTML='';
+
+  var arr=versions.slice();
+  if(CFG.sort==='name') arr.sort(function(a,b){ return String(a.id).localeCompare(String(b.id)); });
+  else if(CFG.sort==='ver') arr.sort(function(a,b){ return String(b.id).localeCompare(String(a.id),'en',{numeric:true}); });
+  else arr.reverse();
+
+  if(CFG.filter) arr=arr.filter(function(v){ return (v.mods||0)>0; });
+
+  cnt.textContent = arr.length ? (arr.length+' 个') : '—';
+  if(!arr.length){
+    empty.style.display='block';
+    return;
+  }
+  empty.style.display='none';
+
+  for(var i=0;i<arr.length;i++){
+    var v=arr[i];
+    var cls=LOADER_CLS[v.loader]||'L-Vanilla';
+    var d=document.createElement('div');
+    d.className='card glass fade '+cls;
+    d.style.animationDelay=(i*0.03)+'s';
+
+    var meta=[];
+    if(CFG.mods) meta.push((v.mods||0)>0 ? (v.mods+' 个 mod') : '无 mod');
+    if(CFG.iso) meta.push(v.isolated?'版本隔离':'共用 mods');
+    var html='';
+    for(var m=0;m<meta.length;m++){
+      if(m>0) html+='<i class="d"></i>';
+      html+='<span>'+meta[m]+'</span>';
+    }
+    if(CFG.warn && !v.json) html+='<i class="d"></i><span style="color:#E8A050">缺少 json</span>';
+
+    d.innerHTML=
+      '<div class="bar"></div>'+
+      '<div class="main">'+
+        '<div class="t1"><b>'+esc(v.id)+'</b>'+
+          '<span class="tag">'+esc(v.loader)+'</span></div>'+
+        '<div class="t2">'+html+'</div>'+
+      '</div>'+
+      '<div class="go">▶</div>';
+
+    d.onclick=function(vv){ return function(){ launch(vv); }; }(v);
+    list.appendChild(d);
+  }
+}
+
+function launch(v){
+  if(!Na){ tst('当前环境不支持启动'); return; }
+  if(!Na.hasFCL()){ tst('没有检测到 FCL，请先安装 Fold Craft Launcher'); return; }
+  if(!CFG.direct){
+    if(!confirm('打开 FCL，然后选择「'+v.id+'」启动？')) return;
+  }
+  var ok=false;
+  try{ ok=Na.launchFCL(); }catch(e){}
+  if(ok) tst('已打开 FCL，选「'+v.id+'」开始');
+  else tst('启动 FCL 失败');
+}
+
+function refresh(){
+  if(!Na){ tst('Native 桥未就绪'); return; }
+  if(!Na.hasDir()){
+    versions=[];
+    $('#dirVal').textContent='未选择目录';
+    $('#ep').textContent='还没有选择游戏目录';
+    $('#es').textContent='点下面按钮，选中「内部存储 / FCL」这个文件夹';
+    render();
+    return;
+  }
+  $('#dirVal').textContent = Na.dirPath() || '(已授权)';
+
+  var raw='';
+  try{ raw=Na.scan(); }catch(e){ raw=''; }
+
+  var data=null;
+  try{ data=JSON.parse(raw); }catch(e){ data=null; }
+
+  if(data && data.error){
+    versions=[];
+    $('#ep').textContent = data.error==='no_versions' ? '这个目录里没找到 versions' : '扫描失败';
+    $('#es').textContent = '请确认选的是 FCL 根目录（里面有 .minecraft 文件夹），而不是 .minecraft 里面';
+    render();
+    return;
+  }
+  versions = Array.isArray(data) ? data : [];
+  if(!versions.length){
+    $('#ep').textContent='这个目录里还没有装版本';
+    $('#es').textContent='先用 FCL 安装一个游戏版本，再回来扫描';
+  }
+  render();
+}
+
+function pick(){
+  if(!Na){ tst('Native 桥未就绪'); return; }
+  try{ Na.pickDir(); }catch(e){ tst('打开目录选择器失败'); }
+}
+
+$('#btnPick').onclick=pick;
+$('#btnPick2').onclick=pick;
+$('#btnScan').onclick=function(){
+  if(!Na.hasDir()){ pick(); return; }
+  refresh();
+  tst('已重新扫描');
+};
+/* ---------- 设置面板 ---------- */
+var sheet=$('#sheet');
+
+function openSheet(){
+  if(!sheet) return;
+  var p=$('#setDirPath');
+  if(p) p.textContent = (Na&&Na.hasDir()) ? (Na.dirPath()||'(已授权)') : '未授权';
+  sheet.classList.add('on');
+}
+function closeSheet(){ if(sheet) sheet.classList.remove('on'); }
+
+function syncSeg(sel,key){
+  var box=$(sel); if(!box) return;
+  var bs=box.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', String(bs[i].dataset.v)===String(CFG[key]));
+}
+function bindSeg(sel,key,cast){
+  var box=$(sel); if(!box) return;
+  var bs=box.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++){
+    (function(b){
+      b.onclick=function(){
+        for(var k=0;k<bs.length;k++) bs[k].classList.remove('on');
+        b.classList.add('on');
+        CFG[key]= cast ? cast(b.dataset.v) : b.dataset.v;
+        saveCfg(); applyCfg(); render();
+      };
+    })(bs[i]);
+  }
+}
+function bindSw(sel,key){
+  var el=$(sel); if(!el) return;
+  el.classList.toggle('on', !!CFG[key]);
+  el.onclick=function(){
+    CFG[key]= CFG[key]?0:1;
+    el.classList.toggle('on', !!CFG[key]);
+    saveCfg(); applyCfg(); render();
+  };
+}
+
+$('#btnSet').onclick=openSheet;
+$('#shDone').onclick=closeSheet;
+$('#sheetBg').onclick=closeSheet;
+
+syncSeg('#segSort','sort');   bindSeg('#segSort','sort');
+syncSeg('#segDense','dense'); bindSeg('#segDense','dense');
+syncSeg('#segSpot','spot');   bindSeg('#segSpot','spot',parseFloat);
+syncSeg('#segBlur','blur');   bindSeg('#segBlur','blur',parseFloat);
+
+bindSw('#swMods','mods');
+bindSw('#swIso','iso');
+bindSw('#swWarn','warn');
+bindSw('#swDirect','direct');
+bindSw('#swFilter','filter');
+bindSw('#swAnim','anim');
+
+(function(){
+  var box=$('#dotsAccent'); if(!box) return;
+  var ds=box.querySelectorAll('i');
+  for(var i=0;i<ds.length;i++){
+    (function(el){
+      if(el.dataset.a===CFG.accent) el.classList.add('on');
+      el.onclick=function(){
+        for(var k=0;k<ds.length;k++) ds[k].classList.remove('on');
+        el.classList.add('on');
+        CFG.accent=el.dataset.a;
+        saveCfg(); applyCfg();
+      };
+    })(ds[i]);
+  }
+})();
+
+(function(){
+  var bp=$('#setPick'), bc=$('#setClear');
+  if(bp) bp.onclick=function(){ closeSheet(); pick(); };
+  if(bc) bc.onclick=function(){
+    if(!Na) return;
+    try{ Na.clearDir(); }catch(e){}
+    var p=$('#setDirPath'); if(p) p.textContent='未授权';
+    tst('已清除目录授权');
+    refresh();
+  };
+})();
+
+applyCfg();
+$('#btnFCL').onclick=function(){
+  if(!Na){ tst('Native 桥未就绪'); return; }
+  if(!Na.hasFCL()){ tst('没有检测到 FCL'); return; }
+  var ok=false; try{ ok=Na.launchFCL(); }catch(e){}
+  if(!ok) tst('启动 FCL 失败');
+};
+
+window.__dirPicked=function(){ setTimeout(refresh,260); tst('目录已授权'); };
+window.__dirCancelled=function(){ tst('已取消'); };
+
+setTimeout(refresh,320);
+
+})();
+</script>
+</body>
+</html>
